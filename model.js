@@ -13,7 +13,7 @@ import { API_KEY } from "./config/conf.js";
 })();
 
 async function fetchWeatherDataFromAPI(city) {
-    const URL = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}?unitGroup=metric&key=${API_KEY}&contentType=json`;
+    const URL = `https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/${city}?unitGroup=metric&lang=en&key=${API_KEY}&contentType=json`;
 
     try {
         const response = await axios.get(URL);
@@ -35,7 +35,7 @@ async function fetchWeatherDataFromAPI(city) {
 
 async function getWeatherDataFromCache(city) {
     try {
-        const key = city.toLowerCase().trim();
+        const key = `en:${city.toLowerCase().trim()}`;
         const cachedData = await redisClient.get(key);
         return cachedData ? JSON.parse(cachedData) : null;
     } catch (err) {
@@ -46,7 +46,7 @@ async function getWeatherDataFromCache(city) {
 
 async function saveWeatherDataToCache(city, weatherData) {
     try {
-        const key = city.toLowerCase().trim();
+        const key = `en:${city.toLowerCase().trim()}`;
         await redisClient.set(key, JSON.stringify(weatherData), 'EX', 3600);
     } catch (err) {
         console.error("Error saving data to Redis cache:", err);
@@ -68,6 +68,9 @@ export default async function getWeatherModel(city) {
         return { source: 'api', data: weatherData };
     } catch (err) {
         console.log("Unable to get weather data:", err);
+        if (err.message === "City not found") {
+            throw err;
+        }
         throw new Error("Failed to get weather data");
     }
 }

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f3f5f7">
+    <title>Weatherly - City Weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/weather.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-content">
+            <a class="brand" href="/" aria-label="Weatherly home">Weatherly</a>
+            <form id="search-form" class="search-form">
+                <label class="visually-hidden" for="city-input">City name</label>
+                <input
+                    id="city-input"
+                    name="city"
+                    type="search"
+                    placeholder="Search a city"
+                    autocomplete="off"
+                    required
+                >
+                <button id="search-button" type="submit">
+                    <span>Search</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <main class="content-shell">
+        <p id="status-message" class="status-message" role="status" aria-live="polite" hidden></p>
+        <p id="empty-state" class="empty-state">Finding your location…</p>
+
+        <section id="weather-results" class="weather-results" aria-label="Weather results" hidden>
+            <section class="current-weather-card" aria-label="Current weather">
+                <div class="current-weather-main">
+                    <div class="location-line">
+                        <h1 id="location" class="location-name"></h1>
+                        <p id="current-date" class="current-date"></p>
+                    </div>
+                    <div class="current-reading">
+                        <div id="current-icon" class="current-weather-icon" aria-hidden="true"></div>
+                        <p class="current-temperature">
+                            <span id="current-temperature"></span><span class="temperature-unit">°C</span>
+                        </p>
+                    </div>
+                    <p id="current-condition" class="current-condition"></p>
+                    <p id="weather-description" class="weather-description"></p>
+                </div>
+
+                <div class="details-grid" aria-label="Current weather details">
+                    <article class="detail-card">
+                        <p class="detail-label">Feels like</p>
+                        <p id="feels-like" class="detail-value"></p>
+                    </article>
+                    <article class="detail-card">
+                        <p class="detail-label">Humidity</p>
+                        <p id="humidity" class="detail-value"></p>
+                    </article>
+                    <article class="detail-card">
+                        <p class="detail-label">Wind</p>
+                        <p id="wind-speed" class="detail-value"></p>
+                    </article>
+                    <article class="detail-card">
+                        <p class="detail-label">Chance of rain</p>
+                        <p id="rain-chance" class="detail-value"></p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="forecast-section" aria-labelledby="forecast-title">
+                <div class="section-heading">
+                    <h2 id="forecast-title">5-day forecast</h2>
+                    <p class="forecast-units">Temperatures in °C</p>
+                </div>
+                <div id="forecast-list" class="forecast-list"></div>
+            </section>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-content">
+            <span>Forecast data from Visual Crossing</span>
+            <span>Approximate location from <a href="https://ipapi.co/" target="_blank" rel="noopener noreferrer">ipapi.co</a></span>
+        </div>
+    </footer>
+</body>
+</html>
