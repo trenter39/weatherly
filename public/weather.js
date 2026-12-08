@@ -34,6 +34,10 @@ function formatNumber(value, digits = 0) {
     return Number.isFinite(number) ? number.toFixed(digits) : "—";
 }
 
+function formatCondition(condition) {
+    return typeof condition === "string" ? condition.split("/")[0].trim() : condition;
+}
+
 function getWeatherIconType(icon, conditions) {
     const iconName = (icon || "").toLowerCase();
     const summary = (conditions || "").toLowerCase();
@@ -97,10 +101,68 @@ function setDetailWithUnit(id, value, unit) {
     document.querySelector(`#${id}`).replaceChildren(makeNumberWithUnit(value, unit, ""));
 }
 
+function getCurrentHourIndex(hours, timezone) {
+    if (!hours.length) return -1;
+
+    const hourOptions = { hour: "2-digit", hourCycle: "h23" };
+    if (timezone) hourOptions.timeZone = timezone;
+    const currentHour = new Intl.DateTimeFormat("en-GB", hourOptions).format(new Date());
+    return hours.findIndex((hour) =>
+        typeof hour.datetime === "string" && hour.datetime.slice(0, 2) === currentHour
+    );
+}
+
+function renderHourlyForecast(day, timezone) {
+    const hourlyList = document.querySelector("#hourly-list");
+    hourlyList.replaceChildren();
+    const hours = Array.isArray(day.hours) ? day.hours : [];
+    const currentHourIndex = getCurrentHourIndex(hours, timezone);
+
+    hours.forEach((hour, index) => {
+        const isCurrentHour = index === currentHourIndex;
+        const time = typeof hour.datetime === "string" ? hour.datetime.slice(0, 5) : "—";
+        const conditions = hour.conditions || "Conditions unavailable";
+        const item = makeElement("article", `hourly-item${isCurrentHour ? " hourly-item--current" : ""}`);
+        const temperature = formatNumber(hour.temp);
+        const precipitation = hour.precipprob === null || hour.precipprob === undefined || hour.precipprob === ""
+            ? NaN
+            : Number(hour.precipprob);
+        const precipitationLabel = Number.isFinite(precipitation)
+            ? `${formatNumber(precipitation)}% chance of precipitation`
+            : "Precipitation chance unavailable";
+
+        item.setAttribute("role", "listitem");
+        item.setAttribute(
+            "aria-label",
+            `${isCurrentHour ? "Now" : time}, ${temperature} degrees, ${formatCondition(conditions)}, ${precipitationLabel}`
+        );
+        if (isCurrentHour) {
+            item.setAttribute("aria-current", "time");
+        }
+
+        const timeLabel = makeElement("p", "hourly-time", isCurrentHour ? "Now" : time);
+        const icon = makeElement("span", "hourly-icon");
+        icon.append(createWeatherIcon(hour.icon, conditions));
+        const temperatureLabel = makeElement("p", "hourly-temperature", `${temperature}°`);
+        const precipitationValue = makeElement(
+            "p",
+            "hourly-precipitation",
+            Number.isFinite(precipitation) ? `${formatNumber(precipitation)}%` : ""
+        );
+        precipitationValue.setAttribute("aria-hidden", "true");
+        item.append(timeLabel, icon, temperatureLabel, precipitationValue);
+        hourlyList.append(item);
+    });
+
+    if (hours.length === 0) {
+        hourlyList.append(makeElement("p", "hourly-unavailable", "Hourly forecast unavailable."));
+    }
+}
+
 function renderForecast(days) {
     const forecastList = document.querySelector("#forecast-list");
     forecastList.replaceChildren();
-    const forecastDays = days.slice(0, 5);
+    const forecastDays = days.slice(0, 14);
     const temperatureRanges = forecastDays.map((day) => {
         const low = day.tempmin === null || day.tempmin === undefined ? NaN : Number(day.tempmin);
         const high = day.tempmax === null || day.tempmax === undefined ? NaN : Number(day.tempmax);
@@ -126,13 +188,14 @@ function renderForecast(days) {
         const range = temperatureRanges[index];
         const card = makeElement("article", "forecast-day");
         const condition = day.conditions || "Conditions unavailable";
+        const displayedCondition = formatCondition(condition);
         const dateLabel = makeElement("div", "forecast-date-label");
         const weekday = makeElement("p", "forecast-weekday", formatDate(day.datetime, index));
         const date = makeElement("p", "forecast-date", formatShortDate(day.datetime));
         dateLabel.append(weekday, date);
         const icon = makeElement("span", "forecast-icon");
         icon.append(createWeatherIcon(day.icon, condition));
-        const description = makeElement("p", "forecast-condition", condition);
+        const description = makeElement("p", "forecast-condition", displayedCondition);
         const lowTemperature = makeNumberWithUnit(range?.low ?? day.tempmin, "°", "forecast-low");
         const highTemperature = makeNumberWithUnit(range?.high ?? day.tempmax, "°", "forecast-high");
         const rangeTrack = makeElement("span", "forecast-range-track");
@@ -161,7 +224,9 @@ function renderForecast(days) {
             rangeTrack.setAttribute("aria-label", "Temperature range unavailable");
         }
 
-        card.append(dateLabel, icon, description, lowTemperature, rangeTrack, highTemperature);
+        const temperatureRange = makeElement("div", "forecast-temperature-range");
+        temperatureRange.append(lowTemperature, rangeTrack, highTemperature);
+        card.append(dateLabel, icon, description, temperatureRange);
         forecastList.append(card);
     });
 
@@ -191,7 +256,7 @@ function renderWeather(result, requestedLocation) {
     const currentWeekday = new Intl.DateTimeFormat("en-GB", weekdayOptions).format(observationDate);
     const currentCalendarDate = new Intl.DateTimeFormat("en-GB", dateOptions).format(observationDate);
     document.querySelector("#current-date").textContent = `${currentWeekday}, ${currentCalendarDate}`;
-    document.querySelector("#current-condition").textContent = conditions;
+    document.querySelector("#current-condition").textContent = formatCondition(conditions);
     setDetail("current-temperature", formatNumber(current.temp ?? today.temp));
     document.querySelector("#current-icon").replaceChildren(createWeatherIcon(icon, conditions));
     document.querySelector("#weather-description").textContent = data.description || "";
@@ -199,8 +264,9 @@ function renderWeather(result, requestedLocation) {
     setDetailWithUnit("feels-like", current.feelslike ?? current.temp ?? today.temp, "°C");
     setDetailWithUnit("humidity", current.humidity ?? today.humidity, "%");
     setDetailWithUnit("wind-speed", current.windspeed ?? today.windspeed, " km/h");
-    setDetailWithUnit("rain-chance", current.precipprob ?? today.precipprob, "%");
+    setDetailWithUnit("rain-chance", today.precipprob ?? current.precipprob, "%");
 
+    renderHourlyForecast(today, data.timezone);
     renderForecast(Array.isArray(data.days) ? data.days : []);
     emptyState.hidden = true;
     weatherResults.hidden = false;

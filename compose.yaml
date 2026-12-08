@@ -1,0 +1,24 @@
+services:
+  app:
+    build: .
+    container_name: weatherly
+    ports:
+      - "8080:8080"
+    environment:
+      API_KEY: ${API_KEY:?Set API_KEY in .env or your environment}
+      PORT: 8080
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:latest
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped

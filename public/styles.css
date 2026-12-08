@@ -12,6 +12,29 @@
 
 * {
     box-sizing: border-box;
+    scrollbar-color: #b7c0ca transparent;
+    scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: #b7c0ca;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #9ea9b5;
+    background-clip: padding-box;
 }
 
 body {
@@ -206,7 +229,6 @@ input {
     height: 54px;
     display: grid;
     place-items: center;
-    color: #276dbd;
 }
 
 .weather-icon-image {
@@ -214,11 +236,13 @@ input {
     height: 24px;
     display: block;
     object-fit: contain;
+    filter: brightness(0) saturate(100%) invert(49%) sepia(12%) saturate(690%) hue-rotate(177deg) brightness(91%) contrast(87%);
 }
 
 .current-weather-icon .weather-icon-image {
     width: 52px;
     height: 52px;
+    filter: brightness(0) saturate(100%) invert(38%) sepia(83%) saturate(1204%) hue-rotate(186deg) brightness(91%) contrast(91%);
 }
 
 .current-temperature {
@@ -312,6 +336,14 @@ input {
     background: #fff;
 }
 
+.hourly-section {
+    margin-top: 24px;
+    overflow: hidden;
+    border: 1px solid #dfe4e9;
+    border-radius: 8px;
+    background: #fff;
+}
+
 .section-heading {
     min-height: 58px;
     padding: 0 24px;
@@ -333,6 +365,67 @@ input {
     font-size: 12px;
 }
 
+.hourly-list {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.hourly-item {
+    min-width: 90px;
+    min-height: 150px;
+    padding: 17px 9px 14px;
+    flex: 0 0 90px;
+    display: grid;
+    grid-template-rows: 22px 40px 30px 20px;
+    justify-items: center;
+    align-items: center;
+    border-right: 1px solid #e1e5e9;
+    text-align: center;
+}
+
+.hourly-item--current {
+    background: #eef4fb;
+}
+
+.hourly-time {
+    margin: 0;
+    color: #566477;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.hourly-item--current .hourly-time {
+    color: #2469bd;
+    font-weight: 600;
+}
+
+.hourly-icon {
+    display: grid;
+    place-items: center;
+}
+
+.hourly-temperature {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.hourly-precipitation {
+    margin: 0;
+    color: #2469bd;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.hourly-unavailable {
+    margin: 0;
+    padding: 20px 22px;
+    color: #657183;
+    font-size: 13px;
+}
+
 .forecast-list {
     overflow: hidden;
 }
@@ -341,7 +434,7 @@ input {
     min-height: 70px;
     padding: 10px 22px;
     display: grid;
-    grid-template-columns: 86px 31px minmax(123px, 1fr) 48px minmax(135px, 1.3fr) 48px;
+    grid-template-columns: 54px 31px minmax(123px, 1fr) minmax(253px, 1.3fr);
     align-items: center;
     gap: 11px;
     border-bottom: 1px solid #e1e5e9;
@@ -379,7 +472,6 @@ input {
 .forecast-icon {
     display: grid;
     place-items: center;
-    color: #6b7889;
 }
 
 .forecast-condition {
@@ -411,9 +503,20 @@ input {
     vertical-align: 4px;
 }
 
+.forecast-temperature-range {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    gap: 11px;
+}
+
 .forecast-range-track {
     height: 6px;
     position: relative;
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     border-radius: 5px;
     background: #e5e9ee;
@@ -531,8 +634,15 @@ input {
 
     .forecast-day {
         min-height: 66px;
-        padding: 9px 11px;
-        grid-template-columns: 57px 25px minmax(52px, 1fr) 37px minmax(52px, 0.9fr) 37px;
+        grid-template-columns: 48px 25px minmax(0, 1fr);
+        gap: 6px 11px;
+    }
+
+    .forecast-condition {
+        display: none;
+    }
+
+    .forecast-temperature-range {
         gap: 6px;
     }
 
@@ -541,10 +651,6 @@ input {
     }
 
     .forecast-date {
-        font-size: 11px;
-    }
-
-    .forecast-condition {
         font-size: 11px;
     }
 
@@ -578,8 +684,11 @@ input {
 
 @media (max-width: 400px) {
     .forecast-day {
-        padding: 8px;
-        grid-template-columns: 48px 20px minmax(35px, 1fr) 32px minmax(35px, 0.9fr) 32px;
+        grid-template-columns: 44px 20px minmax(0, 1fr);
+        row-gap: 4px;
+    }
+
+    .forecast-temperature-range {
         gap: 4px;
     }
 }

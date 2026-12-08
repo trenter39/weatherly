@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f3f5f7">
     <title>Weatherly - City Weather</title>
+    <link rel="icon" type="image/svg+xml" href="icons/logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/styles.css">
@@ -72,9 +73,16 @@
                 </div>
             </section>
 
+            <section class="hourly-section" aria-labelledby="hourly-title">
+                <div class="section-heading">
+                    <h2 id="hourly-title">Hourly forecast</h2>
+                </div>
+                <div id="hourly-list" class="hourly-list" role="list"></div>
+            </section>
+
             <section class="forecast-section" aria-labelledby="forecast-title">
                 <div class="section-heading">
-                    <h2 id="forecast-title">5-day forecast</h2>
+                    <h2 id="forecast-title">14-days forecast</h2>
                     <p class="forecast-units">Temperatures in °C</p>
                 </div>
                 <div id="forecast-list" class="forecast-list"></div>
